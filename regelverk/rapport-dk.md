@@ -1,4 +1,4 @@
-# Regelverkssjekk DK 2026-11-23
+# Regelverkssjekk DK 2026-11-30
 
 Ingen endringer.
 
