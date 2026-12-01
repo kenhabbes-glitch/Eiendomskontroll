@@ -368,6 +368,25 @@ test('chat: ny samtale er intern som standard, og «Fellesmelding» kan åpnes',
   } finally { await a.lukk(); }
 });
 
+test('nytt system: velger man TFM systemkode direkte, følger typen med', async () => {
+  const a = await aapne('#/eiendom/e1'); try {
+    await a.side.getByText(/Systemer og komponenter \(TFM\)/).first().click(); await a.side.waitForTimeout(300);
+    await a.side.getByRole('button', { name: /\+ System \/ bygningsdel/ }).click();
+    const m = a.side.locator('.modal'); const kode = m.locator('#f_tfmSys');
+    await kode.fill('621'); await a.side.waitForTimeout(200);
+    assert.equal(await m.locator('#f_type').inputValue(), 'heis', 'kode 621 skal gi typen heis');
+    await kode.fill('750'); await a.side.waitForTimeout(200);
+    assert.equal(await m.locator('#f_type').inputValue(), 'annet', 'kode uten egen type gir «Annet»');
+    await kode.fill('262'); await a.side.waitForTimeout(200);
+    assert.ok(await m.getByText(/Flere typer bruker koden 262/).count() === 1, 'flere typer deler 262');
+    await m.getByRole('button', { name: /folie/ }).first().click(); await a.side.waitForTimeout(200);
+    assert.equal(await m.locator('#f_type').inputValue(), 'tak_folie'); assert.equal(await kode.inputValue(), '262', 'koden blir stående når man velger type');
+    await kode.fill('750'); await a.side.waitForTimeout(200);
+    assert.equal(await m.locator('#f_type').inputValue(), 'tak_folie', 'en valgt type byttes ikke ut når koden ikke har egen type');
+    if (a.feil.length) assert.fail(a.feil[0]);
+  } finally { await a.lukk(); }
+});
+
 test('chat: «Ny samtale» med flere leietakere starter på «Velg leietaker», og valget blir med', async () => {
   const data = grunndata(); data.leietakere = [
     { id: 'l1', eiendom_id: 'e1', created_at: NAA, data: { eiendomId: 'e1', navn: 'Firma AS' } },

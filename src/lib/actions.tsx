@@ -261,6 +261,8 @@ function UtskiftNote({ v, typeLevetid, sysId, kompAv }: { v: any; typeLevetid?: 
   </div>;
 }
 
+/** Typer i katalogen som bruker en bestemt TFM systemkode (NS 3451). Tom liste når koden ikke er fullstendig eller ikke finnes. */
+export const typerForKode = (kode: string): string[] => /^\d{3}$|^1\d$/.test(kode || '') ? Object.keys(KOMP).filter(k => TFM_DEF[k]?.[0] === kode) : [];
 const kompGroups = () => { const g: Record<string, [string, string][]> = {}; Object.entries(KOMP).forEach(([k, v]) => { (g[v.g] = g[v.g] || []).push([k, v.n]); }); return Object.entries(g) as [string, [string, string][]][]; };
 /** Åpne en tegning i modusen «Legg til komponenter» for systemet */
 export function kompFraTegning(aid: string, lukk?: () => void) {
@@ -286,6 +288,7 @@ export function editAnlegg(id?: string, eiendomId?: string) {
       <div className="hint">{Array.isArray(v.tagger) ? <>{tt("Egne tagger.")} {canEdit() && <a href="#" onClick={e => { e.preventDefault(); set({ tagger: undefined }); }}>{tt("Bruk standard for typen")}</a>}</> : tt("Standard ut fra typen. Komponentene arver taggene.")}</div></div> },
     { k: 'tfmSys', label: tt("TFM systemkode (NS 3451)"), half: true, mono: true, dl: NS3451, ph: '360', hint: tt("3 siffer etter NS 3451 (2 siffer for dokumentasjon, 10–19)") },
     { k: 'tfmLop', label: tt("Systemløpenummer"), half: true, mono: true, ph: '001' },
+    { k: 'tfmTyper', type: 'custom', show: x => !id && typerForKode(x.tfmSys).length > 1, render: (v, set) => <div className="hint" style={{ marginTop: -4 }}>{tt("Flere typer bruker koden {0}. Velg riktig:", v.tfmSys)} {typerForKode(v.tfmSys).map(k => <button type="button" key={k} className={'btn sm' + (v.type === k ? ' pri' : '')} style={{ margin: '2px 4px 2px 0' }} onClick={() => set({ type: k })}>{KOMP[k].n}</button>)}</div> },
     { k: 'prev', type: 'custom', render: v => { const e = byId('eiendommer', v.eiendomId); return <div className="note mono" style={{ fontSize: 14, color: 'var(--ink)' }}>{v.tfmSys ? tt("{0}={1}.{2}", e?.tfmBygg ? '+' + e.tfmBygg : '', v.tfmSys, pad(v.tfmLop || 1)) : tt("(ingen TFM-kode)")}</div>; } },
     { k: 'navn', label: tt("Betegnelse / plassering"), half: true, ph: tt("F.eks. Ventilasjon kontorfløy") }, { k: 'fabrikat', label: tt("Fabrikat / modell"), half: true },
     { k: 'aar', label: tt("Installert/utskiftet år"), type: 'number', half: true }, { k: 'levetid', label: tt("Forventet levetid (år)"), type: 'number', half: true, hint: tt("Tomt = veiledende levetid for typen") },
@@ -336,8 +339,14 @@ export function editAnlegg(id?: string, eiendomId?: string) {
     title: ro ? aNavn(id) : id ? tt("Rediger system / bygningsdel") : tt("Nytt system / bygningsdel"), fields, values: a, readOnly: ro, wide: !!id,
     bottom: () => id ? <ServiceHistorikk anleggId={id} /> : null,
     onChange: (k, v, prev) => {
-      if (k === 'tfmSys') touched.sys = true; if (k === 'tfmLop') touched.lop = true;
+      let pType = '';
+      if (k === 'tfmSys') touched.sys = true; if (k === 'tfmLop') touched.lop = true; if (k === 'type') touched.type = true;
+      // Velger man TFM-koden direkte, følger typen med (kontroller, levetid og tagger hører til typen)
+      if (k === 'tfmSys' && !id) { const kd = String(v.tfmSys || '').replace(/\D/g, ''); const T = typerForKode(kd);
+        const nyType = T.length ? (T.includes(v.type) ? v.type : T[0]) : (!touched.type && /^\d{3}$|^1\d$/.test(kd) ? 'annet' : v.type);
+        if (nyType !== v.type) { v = { ...v, type: nyType }; pType = nyType; } }
       const p: any = { ...m2Patch(k, v) };
+      if (pType) { p.type = pType; p.mk = kompMaler(pType, v.eiendomId); if (!v.mengde) p.kostMetode = KOMP[pType]?.enh === 'm2' ? 'm2' : 'fast'; }
       if (k === 'type' && !id && !v.mengde) p.kostMetode = KOMP[v.type]?.enh === 'm2' ? 'm2' : 'fast';
       if (k === 'levetid') p.levetidKilde = undefined;
       if ((k === 'type' || k === 'tfmSys') && !id && !touched.lev) { const r = levetidRef(k === 'type' ? (TFM_DEF[v.type]?.[0] || v.tfmSys) : v.tfmSys); const t = midt(r?.tek || null); if (t) { p.levetid = t; p.levetidKilde = `NS 3451 ${r!.kode} teknisk`; } }

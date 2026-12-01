@@ -1,6 +1,10 @@
 /** Oppdateringshistorikk. Nyeste øverst. Legg til en ny post når noe nytt slippes – da vises «Nytt i appen» én gang for hver bruker. */
 export type Nyhet = { id: string; dato: string; tittel: string; punkter: string[] };
 export const NYHETER: Nyhet[] = [
+  { id: '2027-01-08', dato: '2027-01-08', tittel: 'Velg TFM systemkode direkte', punkter: [
+    'Når du legger til et system, kan du nå skrive eller velge TFM systemkoden først. Typen (kontroller, levetid og tagger) følger med koden.',
+    'Bruker flere typer samme kode, får du knapper for å velge riktig type. Finnes det ingen passende type, brukes «Annet», og koden beholdes.',
+  ] },
   { id: '2027-01-07', dato: '2027-01-07', tittel: '25-årsvurdering av sprinkleranlegg', punkter: [
     'Sprinkleranlegg får nå en anbefalt kontroll: 25-årsvurdering av rør og sprinklerhoder (NS-EN 12845 tillegg K). Det er en anbefaling, ikke et lovkrav, men forsikringsselskapet kan stille krav.',
     'Fristen settes til installert år + 25. Fyll inn installert år på sprinkleranlegget, så får du den i kontrollplanen og i vedlikeholdsplanen.',
