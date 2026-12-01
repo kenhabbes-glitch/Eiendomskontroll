@@ -1,6 +1,10 @@
 /** Oppdateringshistorikk. Nyeste øverst. Legg til en ny post når noe nytt slippes – da vises «Nytt i appen» én gang for hver bruker. */
 export type Nyhet = { id: string; dato: string; tittel: string; punkter: string[] };
 export const NYHETER: Nyhet[] = [
+  { id: '2027-01-07', dato: '2027-01-07', tittel: '25-årsvurdering av sprinkleranlegg', punkter: [
+    'Sprinkleranlegg får nå en anbefalt kontroll: 25-årsvurdering av rør og sprinklerhoder (NS-EN 12845 tillegg K). Det er en anbefaling, ikke et lovkrav, men forsikringsselskapet kan stille krav.',
+    'Fristen settes til installert år + 25. Fyll inn installert år på sprinkleranlegget, så får du den i kontrollplanen og i vedlikeholdsplanen.',
+  ] },
   { id: '2027-01-06', dato: '2027-01-06', tittel: 'Kart over hvordan appen henger sammen', punkter: [
     'Under Hjelp finner du nå et diagram som viser dataene i appen, det som skjer automatisk og hva du får ut.',
     'Bryterne i diagrammet er de samme som i Innstillinger, så du kan slå automatikk av og på direkte der.',

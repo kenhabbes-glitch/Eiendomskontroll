@@ -102,6 +102,8 @@ export function energikravFor(anleggId: string) { const a = S.anlegg.find(x => x
   return energikrav(S.eiendommer.find(e => e.id === a.eiendomId), S.anlegg.filter(x => x.eiendomId === a.eiendomId), a); }
 export function taskFromMal(k: string, MALER: any, eiendomId: string, anleggId: string, frist: string) {
   const m = MALER[k];
+  // 25-årsvurdering av sprinkler (NS-EN 12845 tillegg K): fristen er installert år + 25, ikke «om 25 år fra i dag»
+  if (k === 'sprinkler_25') { const ar = +String(S.anlegg.find(x => x.id === anleggId)?.aar || ''); if (ar > 1900) frist = `${ar + 25}-01-01`; }
   const alto = k === 'mx_simulacro' && S.eiendommer.find(e => e.id === eiendomId)?.grado === 'alto';
   // Energivurdering: lovkrav bare over effekt-/arealgrensene, og hvert 2. år for store varmeanlegg
   const ek = k === 'energivurdering' && anleggId ? energikravFor(anleggId) : null;
